@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detektif Berita: Eksplorasi Unsur 5W + 1H (ADIKSIMBA)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Newsreader -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        news: ['Newsreader', 'serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#050811',
+                            card: 'rgba(13, 20, 38, 0.78)',
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            purple: '#a855f7',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #050811;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Latar Belakang Canvas 3D */
+        #three-canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Efek Glassmorphism */
+        .glass-panel {
+            background: rgba(13, 20, 38, 0.76);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-subpanel {
+            background: rgba(8, 13, 26, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        /* Animasi Halus */
+        @keyframes floatGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(6, 182, 212, 0.35); }
+            50% { box-shadow: 0 0 30px rgba(6, 182, 212, 0.65); }
+        }
+        .glow-pulse {
+            animation: floatGlow 3s infinite ease-in-out;
+        }
+
+        .sentence-card {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sentence-card:hover {
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-white">
+
+    <!-- Container 3D Three.js -->
+    <div id="three-canvas-container"></div>
+
+    <!-- Wrapper Antarmuka Utama -->
+    <div class="relative z-10 flex flex-col min-h-screen">
+
+        <!-- Header / Navbar -->
+        <header class="glass-panel sticky top-0 z-40 border-b border-slate-700/50 px-4 py-3 md:px-8">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                <!-- Brand -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="goToHome()">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 flex items-center justify-center shadow-lg glow-pulse">
+                        <i class="fa-solid fa-satellite-dish text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-200 to-cyan-400">
+                                DETEKTIF BERITA 5W+1H
+                            </h1>
+                            <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                Cyber Newsroom 3D
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Laboratorium Interaktif Literasi Media & Analisis Unsur Berita</p>
+                    </div>
+                </div>
+
+                <!-- Statistik & Kontrol -->
+                <div class="flex items-center space-x-2 sm:space-x-2.5">
+                    <!-- Skor -->
+                    <div class="flex items-center space-x-1.5 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/70">
+                        <i class="fa-solid fa-trophy text-amber-400 text-xs sm:text-sm"></i>
+                        <span class="text-xs text-slate-400 hidden md:inline">Skor:</span>
+                        <span id="ui-score" class="font-extrabold text-amber-400 text-xs sm:text-sm">0</span>
+                    </div>
+
+                    <!-- Combo Streak -->
+                    <div class="flex items-center space-x-1.5 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/70">
+                        <i class="fa-solid fa-fire text-rose-400 text-xs sm:text-sm"></i>
+                        <span class="text-xs text-slate-400 hidden md:inline">Combo:</span>
+                        <span id="ui-streak" class="font-extrabold text-rose-400 text-xs sm:text-sm">0x</span>
+                    </div>
+
+                    <!-- Badge Identitas Murid Aktif -->
+                    <button id="header-student-pill" onclick="openEditStudent()" class="hidden items-center gap-2 bg-indigo-950/85 hover:bg-indigo-900/90 px-3 py-1.5 rounded-xl border border-indigo-500/40 text-xs transition" title="Klik untuk ganti identitas murid">
+                        <i class="fa-solid fa-user-graduate text-indigo-400"></i>
+                        <span id="ui-student-badge" class="font-bold text-indigo-200 max-w-[110px] truncate">Murid</span>
+                    </button>
+
+                    <!-- Menu Navigasi CP, TP, Pengembang & Panduan -->
+                    <div class="hidden xl:flex items-center gap-1.5">
+                        <button onclick="openInfoModal('cp')" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-xs font-bold transition">
+                            <i class="fa-solid fa-bullseye mr-1"></i>CP
+                        </button>
+                        <button onclick="openInfoModal('tp')" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-emerald-300 text-xs font-bold transition">
+                            <i class="fa-solid fa-list-check mr-1"></i>TP
+                        </button>
+                        <button onclick="openInfoModal('dev')" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-amber-300 text-xs font-bold transition">
+                            <i class="fa-solid fa-id-card mr-1"></i>Pengembang
+                        </button>
+                    </div>
+
+                    <!-- Tombol Glosarium ADIKSIMBA -->
+                    <button onclick="toggleGlossary()" class="px-3 py-2 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5" title="Panduan Unsur 5W + 1H">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span class="hidden sm:inline">5W+1H</span>
+                    </button>
+
+                    <!-- Tombol Audio -->
+                    <button onclick="toggleSound()" id="btn-sound" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-cyan-400 transition" title="Suara Efek Interaktif">
+                        <i class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
+                    </button>
+
+                    <!-- Tombol Keluar Sesi Game (Tampil saat murid sudah login) -->
+                    <button id="header-exit-btn" onclick="requestExitGame()" class="hidden px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900/90 border border-rose-500/40 text-rose-300 text-xs font-bold transition items-center gap-1.5" title="Keluar dari sesi permainan">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden md:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bar Navigasi Sekunder (CP, TP, Pengembang) untuk Layar Mobile/Tablet/Desktop Ringkas -->
+            <div class="max-w-7xl mx-auto mt-2.5 pt-2 border-t border-slate-800/70 flex xl:hidden items-center justify-center flex-wrap gap-2">
+                <button onclick="openInfoModal('cp')" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-sky-500/30 text-sky-300 text-[11px] font-bold transition">
+                    <i class="fa-solid fa-bullseye mr-1"></i>Capaian Pembelajaran (CP)
+                </button>
+                <button onclick="openInfoModal('tp')" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold transition">
+                    <i class="fa-solid fa-list-check mr-1"></i>Tujuan Pembelajaran (TP)
+                </button>
+                <button onclick="openInfoModal('dev')" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-300 text-[11px] font-bold transition">
+                    <i class="fa-solid fa-id-card mr-1"></i>Identitas Pengembang
+                </button>
+            </div>
+        </header>
+
+        <!-- Konten Utama -->
+        <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 lg:p-8 flex flex-col justify-center">
+
+            <!-- ================= LAYAR 0: LOGIN / IDENTITAS MURID ================= -->
+            <section id="view-login" class="glass-panel rounded-3xl p-6 md:p-10 max-w-2xl mx-auto w-full relative overflow-hidden">
+                <div class="absolute -top-20 -right-20 w-56 h-56 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-20 -left-20 w-56 h-56 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold uppercase tracking-widest mb-3">
+                        <i class="fa-solid fa-id-badge"></i> Kartu Pers Jurnalis Pelajar
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight mb-2">
+                        Selamat Datang di <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-emerald-400">Ruang Redaksi 3D</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto">
+                        Lengkapi identitas dirimu terlebih dahulu untuk menerbitkan Kartu Pers Jurnalis dan Sertifikat Kelulusan Digital.
+                    </p>
+                </div>
+
+                <!-- Form Identitas Murid -->
+                <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="input-student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                            <i class="fa-solid fa-user text-cyan-400 mr-1.5"></i>Nama Lengkap Murid <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="input-student-name" required placeholder="Contoh: Ahmad Fauzan"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm text-white placeholder-slate-500 outline-none transition">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-student-class" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                                <i class="fa-solid fa-chalkboard-user text-emerald-400 mr-1.5"></i>Kelas <span class="text-rose-400">*</span>
+                            </label>
+                            <input type="text" id="input-student-class" required placeholder="Contoh: XI-1 / Fase F"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm text-white placeholder-slate-500 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="input-student-absen" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                                <i class="fa-solid fa-hashtag text-amber-400 mr-1.5"></i>Nomor Absen <span class="text-rose-400">*</span>
+                            </label>
+                            <input type="number" id="input-student-absen" min="1" max="60" required placeholder="Contoh: 12"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm text-white placeholder-slate-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Pesan Validasi Inline -->
+                    <div id="login-error-msg" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-rose-400"></i>
+                        <span>Mohon lengkapi Nama Lengkap, Kelas, dan Nomor Absen dengan benar.</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 text-white font-black text-sm sm:text-base tracking-wide shadow-xl shadow-cyan-600/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>MASUK GAME</span>
+                    </button>
+                </form>
+
+                <!-- Tombol Akses Cepat CP, TP & Pengembang di Layar Awal -->
+                <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-2.5">
+                    <button type="button" onclick="openInfoModal('cp')" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-500/30 text-sky-300 text-xs font-bold transition">
+                        <i class="fa-solid fa-bullseye mr-1.5"></i>Menu CP
+                    </button>
+                    <button type="button" onclick="openInfoModal('tp')" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
+                        <i class="fa-solid fa-list-check mr-1.5"></i>Menu TP
+                    </button>
+                    <button type="button" onclick="openInfoModal('dev')" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-300 text-xs font-bold transition">
+                        <i class="fa-solid fa-user-tie mr-1.5"></i>Identitas Pengembang
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= LAYAR 1: BERANDA / LOBBY PEMILIHAN MODE ================= -->
+            <section id="view-home" class="hidden glass-panel rounded-3xl p-6 md:p-10 max-w-4xl mx-auto w-full text-center relative overflow-hidden">
+                <!-- Dekorasi Cahaya -->
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Bar Navigasi Atas Lobby: Kembali ke Identitas & Keluar -->
+                <div class="flex items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-800/80">
+                    <button onclick="openEditStudent()" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left text-cyan-400"></i>
+                        <span>Kembali (Ubah Identitas)</span>
+                    </button>
+                    <button onclick="requestExitGame()" class="px-3.5 py-2 rounded-xl bg-rose-950/75 hover:bg-rose-900/85 border border-rose-500/40 text-rose-300 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar Game</span>
+                    </button>
+                </div>
+
+                <!-- Sapaan Personal Murid -->
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 text-xs font-bold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>Halo, <strong id="lobby-student-name" class="text-white">Jurnalis</strong> (<span id="lobby-student-meta">Kelas - • Absen -</span>)</span>
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight mb-4">
+                    Bedah Fakta & Kuasai Unsur <br>
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-sky-300 to-emerald-400">
+                        5W + 1H dalam Berita
+                    </span>
+                </h2>
+
+                <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto mb-8 leading-relaxed">
+                    Pilih misi investigasi di bawah ini! Setiap sesi menyajikan urutan berita, posisi kalimat, dan tombol <strong class="text-cyan-300">5W + 1H (ADIKSIMBA)</strong> yang <strong class="text-amber-300">diacak dinamis</strong> agar lebih menantang.
+                </p>
+
+                <!-- Kartu Ringkasan 6 Unsur 5W+1H -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 mb-8">
+                    <div class="glass-subpanel p-3 rounded-2xl border-t-2 border-cyan-400">
+                        <div class="text-xs font-black text-cyan-400">WHAT</div>
+                        <div class="text-[11px] font-semibold text-white">Apa</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Peristiwa utama</div>
+                    </div>
+                    <div class="glass-subpanel p-3 rounded-2xl border-t-2 border-blue-400">
+                        <div class="text-xs font-black text-blue-400">WHO</div>
+                        <div class="text-[11px] font-semibold text-white">Siapa</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Tokoh terlibat</div>
+                    </div>
+                    <div class="glass-subpanel p-3 rounded-2xl border-t-2 border-emerald-400">
+                        <div class="text-xs font-black text-emerald-400">WHERE</div>
+                        <div class="text-[11px] font-semibold text-white">Di mana</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Lokasi kejadian</div>
+                    </div>
+                    <div class="glass-subpanel p-3 rounded-2xl border-t-2 border-amber-400">
+                        <div class="text-xs font-black text-amber-400">WHEN</div>
+                        <div class="text-[11px] font-semibold text-white">Kapan</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Waktu peristiwa</div>
+                    </div>
+                    <div class="glass-subpanel p-3 rounded-2xl border-t-2 border-purple-400">
+                        <div class="text-xs font-black text-purple-400">WHY</div>
+                        <div class="text-[11px] font-semibold text-white">Mengapa</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Sebab / alasan</div>
+                    </div>
+                    <div class="glass-subpanel p-3 rounded-2xl border-t-2 border-rose-400">
+                        <div class="text-xs font-black text-rose-400">HOW</div>
+                        <div class="text-[11px] font-semibold text-white">Bagaimana</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Proses / kronologi</div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Mode Permainan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                    <button onclick="startMode('detective')" class="group relative p-5 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 hover:from-cyan-500 hover:to-blue-600 text-left transition-all duration-200 shadow-xl shadow-cyan-600/25 hover:-translate-y-1 border border-cyan-400/40">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white text-lg">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/30 text-cyan-200">
+                                <i class="fa-solid fa-shuffle mr-1"></i> 4 Berita Acak
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white mb-1">Mode Detektif Berita</h3>
+                        <p class="text-xs text-cyan-100/90 leading-relaxed">
+                            Bedah teks berita terkini dengan susunan kalimat & kartu unsur 5W + 1H yang diacak otomatis setiap ronde.
+                        </p>
+                    </button>
+
+                    <button onclick="startMode('speed')" class="group relative p-5 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 text-left transition-all duration-200 shadow-xl hover:-translate-y-1 border border-amber-500/40">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 text-lg">
+                                <i class="fa-solid fa-bolt"></i>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">
+                                <i class="fa-solid fa-shuffle mr-1"></i> Kuis Acak Cepat
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white mb-1">Mode Kuis Cepat 5W+1H</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Uji kecepatan & ketepatan analisis cuplikan berita acak sebelum waktu habis untuk meraih bonus combo!
+                        </p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= LAYAR 2: MODE DETEKTIF BERITA ================= -->
+            <section id="view-detective" class="hidden glass-panel rounded-3xl p-4 sm:p-6 md:p-8 max-w-6xl mx-auto w-full">
+                <!-- Bar Kontrol Atas Mode Detektif: Kembali & Keluar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/80">
+                    <button onclick="confirmBackToLobby('detective')" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left text-cyan-400"></i>
+                        <span>Kembali ke Pilihan Mode</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-[11px] font-semibold text-cyan-300">
+                            <i class="fa-solid fa-shuffle"></i> Urutan Kalimat & Unsur Diacak
+                        </span>
+                        <button onclick="requestExitGame()" class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900/90 border border-rose-500/40 text-rose-300 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Keluar Game</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Header Artikel -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-4 mb-5">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span id="det-category" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                                TEKNOLOGI & AI
+                            </span>
+                            <span id="det-date" class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>Edisi Terkini</span>
+                        </div>
+                        <h2 id="det-headline" class="font-news text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug">
+                            Judul Berita Aktual
+                        </h2>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                            <div class="text-[11px] text-slate-400 uppercase font-semibold">Progress Berita</div>
+                            <div class="text-sm font-extrabold text-white">
+                                Artikel <span id="det-article-num" class="text-cyan-400">1</span> / <span id="det-article-total">4</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Workspace -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kolom Kiri: Banner Ilustrasi Editorial + Teks Berita -->
+                    <div class="lg:col-span-7 glass-subpanel rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                        <div>
+                            <!-- Banner Visual Ilustrasi SVG Kustom per Berita -->
+                            <div id="det-illustration-box" class="mb-4 rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg relative">
+                                <!-- Ilustrasi SVG sinematik akan di-render di sini -->
+                            </div>
+
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+                                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                                    <i class="fa-regular fa-newspaper mr-1.5"></i> Naskah Berita Investigasi (Susunan Acak)
+                                </span>
+                                <span id="det-progress-badge" class="text-xs font-semibold text-slate-400">
+                                    0 / 6 Kalimat Teridentifikasi
+                                </span>
+                            </div>
+
+                            <!-- Daftar Kalimat -->
+                            <div id="det-sentences-list" class="space-y-2.5">
+                                <!-- Diisi secara dinamis lewat JS -->
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-2 text-xs text-slate-400">
+                            <i class="fa-solid fa-hand-pointer text-cyan-400"></i>
+                            <span><strong>Langkah 1:</strong> Klik salah satu kalimat berita di atas hingga menyala biru.</span>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Panel Kontrol 5W+1H & Umpan Balik -->
+                    <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                        <div class="glass-subpanel rounded-2xl p-4 sm:p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                                    <i class="fa-solid fa-tags mr-1.5"></i> Langkah 2: Pilih Unsur 5W + 1H
+                                </span>
+                                <button onclick="reshuffleUnsurButtons()" class="text-[11px] text-slate-400 hover:text-cyan-300 font-semibold transition flex items-center gap-1" title="Acak ulang posisi kartu unsur">
+                                    <i class="fa-solid fa-shuffle"></i> Acak Kartu
+                                </button>
+                            </div>
+
+                            <!-- Tombol 6 Unsur (Dirender secara acak lewat JS) -->
+                            <div id="det-unsur-buttons-grid" class="grid grid-cols-2 gap-2.5">
+                                <!-- Tombol 5W+1H di-render acak oleh JS -->
+                            </div>
+                        </div>
+
+                        <!-- Kotak Umpan Balik Edukatif -->
+                        <div id="det-feedback" class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-300 min-h-[92px] flex items-center">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-info text-cyan-400 text-base mt-0.5"></i>
+                                <span>Pilih satu kalimat pada naskah berita di sebelah kiri, lalu tentukan unsur 5W + 1H yang terkandung di dalamnya.</span>
+                            </div>
+                        </div>
+
+                        <!-- Navigasi Bawah -->
+                        <div class="flex items-center gap-2.5">
+                            <button onclick="confirmBackToLobby('detective')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-left"></i> Kembali
+                            </button>
+                            <button id="btn-det-next" onclick="nextDetectiveArticle()" disabled class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 disabled:opacity-35 disabled:cursor-not-allowed hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-lg">
+                                <span>Lanjut Berita Berikutnya</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button onclick="requestExitGame()" class="px-3.5 py-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-bold transition" title="Keluar Game">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= LAYAR 3: MODE KUIS CEPAT (SPEED CHALLENGE) ================= -->
+            <section id="view-speed" class="hidden glass-panel rounded-3xl p-6 md:p-8 max-w-3xl mx-auto w-full">
+                <!-- Bar Navigasi Atas Mode Kuis Cepat: Kembali & Keluar -->
+                <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/80">
+                    <button onclick="confirmBackToLobby('speed')" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left text-amber-400"></i>
+                        <span>Kembali ke Pilihan Mode</span>
+                    </button>
+                    <button onclick="requestExitGame()" class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900/90 border border-rose-500/40 text-rose-300 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar Game</span>
+                    </button>
+                </div>
+
+                <!-- Header Kuis & Timer -->
+                <div class="flex items-center justify-between border-b border-slate-700/60 pb-4 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-bolt"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white">Speed Challenge 5W + 1H (Soal & Opsi Acak)</h3>
+                            <p class="text-[11px] text-slate-400">Pertanyaan <span id="spd-q-num" class="text-amber-400 font-bold">1</span> dari <span id="spd-q-total">8</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Indikator Waktu -->
+                    <div class="flex items-center gap-2 bg-slate-950/90 px-3.5 py-1.5 rounded-xl border border-slate-700">
+                        <i class="fa-solid fa-stopwatch text-rose-400"></i>
+                        <span id="spd-timer" class="font-mono font-black text-base text-white">15s</span>
+                    </div>
+                </div>
+
+                <!-- Bar Progress Timer -->
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div id="spd-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-200" style="width: 100%;"></div>
+                </div>
+
+                <!-- Cuplikan Berita & Pertanyaan -->
+                <div class="glass-subpanel p-5 rounded-2xl border-l-4 border-cyan-400 mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-400">
+                            <i class="fa-solid fa-newspaper mr-1"></i> Cuplikan Teks Berita:
+                        </span>
+                        <span id="spd-topic-tag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">LIPUTAN</span>
+                    </div>
+                    <p id="spd-excerpt" class="font-news text-lg md:text-xl text-white leading-relaxed mb-3">
+                        "Cuplikan berita akan tampil di sini..."
+                    </p>
+                    <p id="spd-question" class="text-xs sm:text-sm font-bold text-amber-300">
+                        Pertanyaan analisis unsur 5W + 1H?
+                    </p>
+                </div>
+
+                <!-- Opsi Jawaban -->
+                <div id="spd-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                    <!-- Opsi di-render via JS -->
+                </div>
+
+                <!-- Penjelasan Kuis -->
+                <div id="spd-explanation" class="hidden p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-200 mb-5">
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button onclick="confirmBackToLobby('speed')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali
+                        </button>
+                        <button onclick="requestExitGame()" class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                        </button>
+                    </div>
+                    <button id="btn-spd-next" onclick="nextSpeedQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition shadow-lg">
+                        Soal Berikutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= LAYAR 4: SERTIFIKAT HASIL AKHIR ================= -->
+            <section id="view-result" class="hidden glass-panel rounded-3xl p-6 md:p-10 max-w-3xl mx-auto w-full text-center">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-200 text-slate-950 flex items-center justify-center mx-auto mb-4 shadow-xl shadow-amber-500/30">
+                    <i class="fa-solid fa-award text-4xl"></i>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">Misi Investigasi Selesai!</h2>
+                <p class="text-xs sm:text-sm text-slate-300 mb-6">Berikut adalah rekapitulasi performa analisis unsur 5W + 1H kamu di ruang redaksi. Silakan unduh sertifikat resmi kamu di bawah ini.</p>
+
+                <!-- Kartu Sertifikat Digital -->
+                <div class="bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 p-6 sm:p-8 rounded-2xl border-2 border-amber-400/40 max-w-2xl mx-auto mb-7 relative overflow-hidden shadow-2xl">
+                    <div class="absolute -right-6 -bottom-6 text-cyan-500/5 text-8xl font-black select-none pointer-events-none">5W+1H</div>
+                    
+                    <div class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-amber-400 mb-2">
+                        Sertifikat Kompetensi Literasi Media & Jurnalistik
+                    </div>
+
+                    <!-- Nama & Identitas Murid pada Sertifikat -->
+                    <div class="my-3 py-2.5 px-4 rounded-xl bg-white/5 border border-white/10">
+                        <div class="text-[11px] text-slate-400">Diberikan kepada:</div>
+                        <div id="res-student-name" class="text-xl sm:text-2xl font-black text-white tracking-wide mt-0.5">
+                            NAMA MURID
+                        </div>
+                        <div id="res-student-detail" class="text-xs font-semibold text-cyan-300 mt-0.5">
+                            Kelas - &bull; Nomor Absen -
+                        </div>
+                    </div>
+
+                    <div id="res-rank-title" class="text-base sm:text-lg font-black bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-white to-amber-300 mb-2">
+                        REDAKTUR UTAMA (MASTER 5W+1H)
+                    </div>
+                    <p class="text-xs text-slate-400 max-w-md mx-auto mb-5">
+                        Atas keberhasilan mengidentifikasi dan menganalisis unsur-unsur berita aktual (Apa, Siapa, Di mana, Kapan, Mengapa, Bagaimana) secara cermat.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-3 border-y border-slate-800 py-3.5 mb-4">
+                        <div>
+                            <span class="block text-[10px] text-slate-400 uppercase font-bold">Total Skor</span>
+                            <span id="res-score" class="text-xl sm:text-2xl font-black text-amber-400">0</span>
+                        </div>
+                        <div class="border-x border-slate-800">
+                            <span class="block text-[10px] text-slate-400 uppercase font-bold">Akurasi</span>
+                            <span id="res-accuracy" class="text-xl sm:text-2xl font-black text-emerald-400">100%</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-slate-400 uppercase font-bold">Tanggal</span>
+                            <span id="res-date" class="text-xs sm:text-sm font-bold text-slate-200 mt-1 block">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Tanda Tangan Digital Guru / Pengembang -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between text-left gap-2 pt-1 text-[11px] text-slate-400">
+                        <div>
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-500">Tahun Pelajaran 2026-2027</span>
+                            <span class="text-slate-300 font-semibold">Bahasa Indonesia &bull; SMAN 3 GOWA</span>
+                        </div>
+                        <div class="sm:text-right">
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-500">Guru Pengampu / Pengembang</span>
+                            <span class="text-amber-300 font-extrabold block">RISNAWATI, S.Pd</span>
+                            <span class="text-[10px] text-slate-400 font-mono">NIP. 1984101020222212082</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Utama: Download Sertifikat + Kembali + Main Ulang + Keluar -->
+                <div class="flex flex-col gap-3 max-w-2xl mx-auto">
+                    <button onclick="downloadCertificatePNG()" id="btn-download-cert" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:via-yellow-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm tracking-wide shadow-xl shadow-amber-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-file-arrow-down text-base"></i>
+                        <span>DOWNLOAD SERTIFIKAT PESERTA (PNG)</span>
+                    </button>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button onclick="goToHome()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-arrow-left text-cyan-400"></i>
+                            <span>Kembali ke Menu</span>
+                        </button>
+                        <button onclick="replayCurrentMode()" class="px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold text-xs transition shadow-lg shadow-cyan-600/25 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Mainkan Ulang</span>
+                        </button>
+                        <button onclick="requestExitGame()" class="px-4 py-3 rounded-xl bg-rose-950/85 hover:bg-rose-900 border border-rose-500/40 text-rose-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Keluar Game</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="glass-panel border-t border-slate-800/70 px-4 py-3 text-center text-[11px] text-slate-400">
+            Laboratorium Literasi Media & Jurnalistik &bull; Unsur 5W + 1H (ADIKSIMBA) &bull; Visualisasi Interaktif 3D
+        </footer>
+    </div>
+
+    <!-- ================= MODAL KONFIRMASI KEMBALI / KELUAR GAME ================= -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 border border-slate-700 text-center">
+            <div id="confirm-icon-box" class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-black text-white mb-2">Konfirmasi Tindakan</h3>
+            <p id="confirm-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                Apakah kamu yakin ingin melanjutkan?
+            </p>
+            <div class="flex items-center gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                    Batal
+                </button>
+                <button id="confirm-yes-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition shadow-lg">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL GLOSARIUM / PANDUAN 5W+1H ================= -->
+    <div id="modal-glossary" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-slate-700 relative max-h-[88vh] overflow-y-auto">
+            <button onclick="toggleGlossary()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 border-b border-slate-700/70 pb-4 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">Panduan Unsur Berita: 5W + 1H (ADIKSIMBA)</h3>
+                    <p class="text-xs text-slate-400">Rumus dasar penyusunan dan analisis berita jurnalistik yang lengkap</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/30">
+                    <div class="font-black text-cyan-400 text-sm mb-1">1. WHAT (Apa)</div>
+                    <p class="text-slate-300 leading-relaxed">Menjelaskan peristiwa, kejadian, atau topik utama apa yang sedang diberitakan.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-blue-500/30">
+                    <div class="font-black text-blue-400 text-sm mb-1">2. WHO (Siapa)</div>
+                    <p class="text-slate-300 leading-relaxed">Menyebutkan tokoh, narasumber, pihak, atau lembaga yang terlibat langsung dalam peristiwa.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/30">
+                    <div class="font-black text-emerald-400 text-sm mb-1">3. WHERE (Di mana)</div>
+                    <p class="text-slate-300 leading-relaxed">Menunjukkan lokasi, tempat, kota, atau wilayah spesifik terjadinya peristiwa.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/30">
+                    <div class="font-black text-amber-400 text-sm mb-1">4. WHEN (Kapan)</div>
+                    <p class="text-slate-300 leading-relaxed">Menjelaskan waktu terjadinya peristiwa (jam, hari, tanggal, bulan, atau tahun).</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-purple-500/30">
+                    <div class="font-black text-purple-400 text-sm mb-1">5. WHY (Mengapa)</div>
+                    <p class="text-slate-300 leading-relaxed">Menguraikan alasan, tujuan, atau penyebab di balik terjadinya peristiwa tersebut.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-rose-500/30">
+                    <div class="font-black text-rose-400 text-sm mb-1">6. HOW (Bagaimana)</div>
+                    <p class="text-slate-300 leading-relaxed">Memaparkan proses, kronologi kejadian, cara kerja, atau dampak dari peristiwa.</p>
+                </div>
+            </div>
+
+            <div class="mt-5 p-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 text-xs text-cyan-200 flex items-center gap-3">
+                <i class="fa-solid fa-lightbulb text-amber-400 text-base"></i>
+                <span><strong>Tips Jembatan Keledai:</strong> Dalam Bahasa Indonesia, 5W + 1H sering disingkat menjadi <strong>ADIKSIMBA</strong> (Apa, Di mana, Kapan, Siapa, Mengapa, Bagaimana).</span>
+            </div>
+
+            <!-- Struktur Piramida Terbalik Berita -->
+            <div class="mt-4 pt-4 border-t border-slate-700/70">
+                <h4 class="text-sm font-extrabold text-amber-400 mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-filter"></i> Struktur Teks Berita (Piramida Terbalik)
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-sky-950/45 border border-sky-500/30">
+                        <strong class="text-sky-300 block">1. Judul Berita (Headline)</strong>
+                        <span class="text-slate-300 text-[11px]">Inti topik berita yang singkat, padat, dan menarik perhatian pembaca.</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-950/45 border border-amber-500/30">
+                        <strong class="text-amber-300 block">2. Teras Berita (Lead)</strong>
+                        <span class="text-slate-300 text-[11px]">Paragraf pembuka berisi fakta terpenting yang merangkum unsur utama 5W + 1H.</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-950/45 border border-indigo-500/30">
+                        <strong class="text-indigo-300 block">3. Tubuh Berita (Body)</strong>
+                        <span class="text-slate-300 text-[11px]">Uraian rinci mengenai latar belakang, sebab-akibat (Why), serta kronologi peristiwa (How).</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-600/40">
+                        <strong class="text-slate-200 block">4. Ekor Berita (Tail)</strong>
+                        <span class="text-slate-300 text-[11px]">Informasi tambahan atau pelengkap yang sifatnya pendukung.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL CP, TP & IDENTITAS PENGEMBANG ================= -->
+    <div id="modal-info" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 sm:p-7 border border-slate-700 relative max-h-[88vh] overflow-y-auto">
+            <button onclick="closeInfoModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Tab Switcher di dalam Modal -->
+            <div class="flex flex-wrap gap-2 mb-5 pr-8">
+                <button onclick="openInfoModal('cp')" id="modal-tab-cp" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">
+                    <i class="fa-solid fa-bullseye mr-1"></i> Capaian Pembelajaran (CP)
+                </button>
+                <button onclick="openInfoModal('tp')" id="modal-tab-tp" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">
+                    <i class="fa-solid fa-list-check mr-1"></i> Tujuan Pembelajaran (TP)
+                </button>
+                <button onclick="openInfoModal('dev')" id="modal-tab-dev" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">
+                    <i class="fa-solid fa-id-card mr-1"></i> Identitas Pengembang
+                </button>
+            </div>
+
+            <!-- Konten CP -->
+            <div id="info-content-cp" class="hidden space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="p-4 rounded-2xl bg-sky-950/45 border border-sky-500/35">
+                    <div class="text-xs font-black uppercase tracking-wider text-sky-400 mb-2">
+                        Capaian Pembelajaran (CP) Bahasa Indonesia
+                    </div>
+                    <p class="text-justify leading-relaxed text-slate-100">
+                        Mengevaluasi informasi berupa gagasan, perasaan, pandangan, arahan, dan/atau pesan dari berbagai tipe teks berwujud teks visual dan/atau audiovisual untuk menemukan makna yang tersurat dan tersirat berdasarkan kaidah logika berpikir; merefleksi gagasan dan pandangan berdasarkan kaidah logika berpikir dari berbagai tipe teks berwujud teks visual dan/atau audiovisual; dan mengapresiasi berbagai tipe teks berwujud teks visual dan/atau audiovisual.
+                    </p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-slate-700/70 text-xs text-slate-300 flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-info text-cyan-400 mt-0.5"></i>
+                    <span>Implementasi pada media interaktif ini melatih peserta didik mengevaluasi kelengkapan fakta tersurat dan tersirat pada teks berita aktual berdasarkan unsur <strong>5W + 1H (ADIKSIMBA)</strong>.</span>
+                </div>
+            </div>
+
+            <!-- Konten TP -->
+            <div id="info-content-tp" class="hidden space-y-3 text-xs sm:text-sm text-slate-200">
+                <p class="text-slate-300 mb-2">Tujuan Pembelajaran (TP) yang dicapai melalui permainan interaktif <strong>Detektif Berita 5W + 1H</strong>:</p>
+                <div class="p-4 rounded-2xl bg-emerald-950/45 border border-emerald-500/35 flex items-start gap-3.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 font-black text-xs flex-shrink-0 border border-emerald-500/40">TP.1</span>
+                    <div>
+                        <strong class="text-emerald-200 text-sm block mb-1">Menemukan Informasi Aktual dan Akurat pada Teks Berita</strong>
+                        <span class="text-slate-300 text-xs leading-relaxed block">Peserta didik mampu mengidentifikasi dan memverifikasi fakta-fakta penting yang bersifat aktual, faktual, dan akurat dalam teks berita terkini.</span>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-950/45 border border-emerald-500/35 flex items-start gap-3.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 font-black text-xs flex-shrink-0 border border-emerald-500/40">TP.2</span>
+                    <div>
+                        <strong class="text-emerald-200 text-sm block mb-1">Mengenali Struktur dan Unsur Teks Berita</strong>
+                        <span class="text-slate-300 text-xs leading-relaxed block">Peserta didik mampu menganalisis struktur berita (judul, teras, tubuh, dan ekor berita) serta membedah unsur pokok berita <strong>5W + 1H</strong> (<em>What, Who, Where, When, Why, How</em>) secara tepat.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Konten Identitas Pengembang -->
+            <div id="info-content-dev" class="hidden">
+                <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 border border-amber-500/35 flex flex-col sm:flex-row items-center gap-5">
+                    <!-- Avatar Ilustrasi Guru Perempuan Berhijab Profesional (SVG) -->
+                    <div class="w-24 h-24 rounded-2xl bg-gradient-to-tr from-amber-500/20 to-cyan-500/20 border-2 border-amber-400/50 flex items-center justify-center flex-shrink-0 shadow-lg">
+                        <svg viewBox="0 0 100 100" class="w-20 h-20">
+                            <circle cx="50" cy="50" r="46" fill="#0f172a"/>
+                            <!-- Hijab Luar -->
+                            <path d="M25 52 C25 25 75 25 75 52 C75 74 68 86 50 88 C32 86 25 74 25 52 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+                            <!-- Inner Hijab / Ciput -->
+                            <path d="M33 45 C33 31 67 31 67 45 C67 58 60 65 50 65 C40 65 33 58 33 45 Z" fill="#e0f2fe"/>
+                            <!-- Wajah -->
+                            <circle cx="50" cy="48" r="14.5" fill="#fde68a"/>
+                            <!-- Kacamata Profesional -->
+                            <rect x="38.5" y="44" width="9.5" height="6.5" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                            <rect x="52" y="44" width="9.5" height="6.5" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                            <line x1="48" y1="47" x2="52" y2="47" stroke="#0f172a" stroke-width="1.8"/>
+                            <!-- Senyum Ramah -->
+                            <path d="M44.5 54.5 Q50 59 55.5 54.5" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+                            <!-- Busana Blazer / Batik Guru -->
+                            <path d="M22 90 C22 71 78 71 78 90 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+                            <!-- Lipatan Hijab Menutup Dada -->
+                            <path d="M34 62 Q50 78 66 62 L62 84 Q50 88 38 84 Z" fill="#0369a1"/>
+                            <!-- Bros Emas Kecil -->
+                            <circle cx="50" cy="70" r="2.5" fill="#fbbf24"/>
+                        </svg>
+                    </div>
+
+                    <div class="text-center sm:text-left space-y-1.5 flex-grow">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Identitas Pengembang Media Pembelajaran
+                        </span>
+                        <h4 class="text-xl font-black text-white">RISNAWATI, S.Pd</h4>
+                        <div class="text-xs font-mono text-cyan-300">NIP. 1984101020222212082</div>
+                        <div class="pt-2 border-t border-slate-800 space-y-1 text-xs text-slate-300">
+                            <div><i class="fa-solid fa-chalkboard-user text-amber-400 w-4"></i> <strong>Jabatan / Mapel:</strong> Guru Bahasa Indonesia</div>
+                            <div><i class="fa-solid fa-school text-cyan-400 w-4"></i> <strong>Sekolah / Instansi:</strong> SMAN 3 GOWA</div>
+                            <div><i class="fa-solid fa-calendar-check text-emerald-400 w-4"></i> <strong>Tahun Pelajaran:</strong> 2026 - 2027</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SCRIPT UTAMA (THREE.JS + AUDIO + GAME LOGIC + SERTIFIKAT PNG) ================= -->
+    <script>
+        /* =========================================================================
+           1. SINTESIS EFEK SUARA MANDIRI (WEB AUDIO API)
+        ========================================================================= */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSFX(type) {
+            if (isMuted) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(580, now);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                } else if (type === 'finish') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(554.37, now + 0.12);
+                    osc.frequency.setValueAtTime(659.25, now + 0.24);
+                    osc.frequency.setValueAtTime(880, now + 0.36);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+                    osc.start(now);
+                    osc.stop(now + 0.65);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('btn-sound');
+            btn.innerHTML = isMuted
+                ? '<i class="fa-solid fa-volume-xmark text-slate-500 text-xs sm:text-sm"></i>'
+                : '<i class="fa-solid fa-volume-high text-cyan-400 text-xs sm:text-sm"></i>';
+            if (!isMuted) playSFX('click');
+        }
+
+        /* =========================================================================
+           2. UTILITAS PENGACAK FISHER-YATES (AGAR GAME TIDAK MONOTON)
+        ========================================================================= */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /* =========================================================================
+           3. LATAR BELAKANG VISUAL SINEMATIK 3D (THREE.JS r128)
+        ========================================================================= */
+        let scene, camera, renderer;
+        let newsCoreGroup, orbitRingGroup, particleSystem;
+        let targetMouseX = 0, targetMouseY = 0;
+        let currentMouseX = 0, currentMouseY = 0;
+
+        function createNewsHologramTexture(titleText, tagText, accentColor) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 680;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 0, 680);
+            grad.addColorStop(0, 'rgba(12, 24, 48, 0.92)');
+            grad.addColorStop(1, 'rgba(6, 12, 26, 0.95)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 680);
+
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 6;
+            ctx.strokeRect(12, 12, 488, 656);
+
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(28, 30, 456, 48);
+            ctx.fillStyle = '#040812';
+            ctx.font = 'bold 24px Inter, sans-serif';
+            ctx.fillText(`● BREAKING NEWS // ${tagText}`, 44, 62);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px Georgia, serif';
+            const words = titleText.split(' ');
+            let line = '';
+            let y = 135;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > 440 && n > 0) {
+                    ctx.fillText(line, 32, y);
+                    line = words[n] + ' ';
+                    y += 42;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, 32, y);
+
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+            ctx.fillRect(32, y + 30, 448, 150);
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(32, y + 30, 448, 150);
+
+            ctx.beginPath();
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 4;
+            for (let x = 45; x < 465; x += 20) {
+                const waveY = y + 105 + Math.sin(x * 0.04) * 35;
+                if (x === 45) ctx.moveTo(x, waveY);
+                else ctx.lineTo(x, waveY);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+            for (let row = 0; row < 7; row++) {
+                const barWidth = row === 6 ? 280 : 448;
+                ctx.fillRect(32, y + 210 + row * 28, barWidth, 12);
+            }
+
+            ctx.fillStyle = accentColor;
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.fillText('ANALISIS UNSUR: WHAT • WHO • WHERE • WHEN • WHY • HOW', 32, 635);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        function createOrbitBadgeSprite(label, subLabel, colorHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(9, 15, 30, 0.88)';
+            ctx.beginPath();
+            ctx.roundRect(14, 18, 228, 92, 24);
+            ctx.fill();
+
+            ctx.strokeStyle = colorHex;
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            ctx.fillStyle = colorHex;
+            ctx.font = '900 34px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, 128, 64);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 19px Inter, sans-serif';
+            ctx.fillText(subLabel, 128, 92);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.SpriteMaterial({
+                map: texture,
+                transparent: true,
+                depthWrite: false
+            });
+            const sprite = new THREE.Sprite(material);
+            sprite.scale.set(3.2, 1.6, 1);
+            return sprite;
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('three-canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050811, 0.026);
+
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 0.5, 16);
+
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+            scene.add(ambientLight);
+
+            const cyanLight = new THREE.PointLight(0x06b6d4, 2.2, 40);
+            cyanLight.position.set(8, 8, 12);
+            scene.add(cyanLight);
+
+            const amberLight = new THREE.PointLight(0xf59e0b, 1.5, 35);
+            amberLight.position.set(-10, -6, 10);
+            scene.add(amberLight);
+
+            newsCoreGroup = new THREE.Group();
+
+            const newsHeadlines = [
+                {
+                    title: "INOVASI AI NUSANTARA PERCEPAT DETEKSI DINI BENCANA",
+                    tag: "TEKNOLOGI",
+                    color: "#06b6d4"
+                },
+                {
+                    title: "TIM PELAJAR INDONESIA RAIH EMAS OLIMPIADE SAINS",
+                    tag: "PENDIDIKAN",
+                    color: "#f59e0b"
+                },
+                {
+                    title: "RESTORASI TERUMBU KARANG PULIHKAN EKOSISTEM LAUT",
+                    tag: "LINGKUNGAN",
+                    color: "#10b981"
+                }
+            ];
+
+            newsHeadlines.forEach((item, idx) => {
+                const tex = createNewsHologramTexture(item.title, item.tag, item.color);
+                const geo = new THREE.PlaneGeometry(4.4, 5.8);
+                const mat = new THREE.MeshBasicMaterial({
+                    map: tex,
+                    transparent: true,
+                    opacity: 0.42,
+                    side: THREE.DoubleSide
+                });
+                const cardMesh = new THREE.Mesh(geo, mat);
+
+                const angle = (idx / newsHeadlines.length) * Math.PI * 2;
+                const radius = 2.6;
+                cardMesh.position.set(Math.cos(angle) * radius, (idx - 1) * 0.4, Math.sin(angle) * radius);
+                cardMesh.rotation.y = -angle + Math.PI / 2;
+
+                newsCoreGroup.add(cardMesh);
+            });
+
+            const globeGeo = new THREE.IcosahedronGeometry(1.9, 2);
+            const globeMat = new THREE.MeshBasicMaterial({
+                color: 0x06b6d4,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.22
+            });
+            const globeMesh = new THREE.Mesh(globeGeo, globeMat);
+            newsCoreGroup.add(globeMesh);
+
+            scene.add(newsCoreGroup);
+
+            orbitRingGroup = new THREE.Group();
+
+            const ringGeo = new THREE.TorusGeometry(7.2, 0.035, 16, 120);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.35
+            });
+            const orbitTorus = new THREE.Mesh(ringGeo, ringMat);
+            orbitTorus.rotation.x = Math.PI / 2.4;
+            orbitRingGroup.add(orbitTorus);
+
+            const ringGeo2 = new THREE.TorusGeometry(8.6, 0.025, 16, 120);
+            const ringMat2 = new THREE.MeshBasicMaterial({
+                color: 0xf59e0b,
+                transparent: true,
+                opacity: 0.22
+            });
+            const orbitTorus2 = new THREE.Mesh(ringGeo2, ringMat2);
+            orbitTorus2.rotation.x = Math.PI / 2.1;
+            orbitTorus2.rotation.y = 0.25;
+            orbitRingGroup.add(orbitTorus2);
+
+            const orbitItems = [
+                { label: 'WHAT', sub: 'Apa Peristiwanya', color: '#22d3ee' },
+                { label: 'WHO', sub: 'Siapa Terlibat', color: '#60a5fa' },
+                { label: 'WHERE', sub: 'Di Mana Lokasi', color: '#34d399' },
+                { label: 'WHEN', sub: 'Kapan Terjadi', color: '#fbbf24' },
+                { label: 'WHY', sub: 'Mengapa Terjadi', color: '#c084fc' },
+                { label: 'HOW', sub: 'Bagaimana Proses', color: '#fb7185' }
+            ];
+
+            orbitItems.forEach((item, index) => {
+                const sprite = createOrbitBadgeSprite(item.label, item.sub, item.color);
+                const angle = (index / orbitItems.length) * Math.PI * 2;
+                sprite.userData = {
+                    baseAngle: angle,
+                    radius: 7.5,
+                    yOffset: (index % 2 === 0 ? 1 : -1) * 1.1
+                };
+                orbitRingGroup.add(sprite);
+            });
+
+            scene.add(orbitRingGroup);
+
+            const particleCount = 260;
+            const particleGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 42;
+                positions[i + 1] = (Math.random() - 0.5) * 28;
+                positions[i + 2] = (Math.random() - 0.5) * 30 - 5;
+            }
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const particleMat = new THREE.PointsMaterial({
+                color: 0x38bdf8,
+                size: 0.14,
+                transparent: true,
+                opacity: 0.65
+            });
+            particleSystem = new THREE.Points(particleGeo, particleMat);
+            scene.add(particleSystem);
+
+            window.addEventListener('mousemove', (e) => {
+                targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function animateThreeScene() {
+            requestAnimationFrame(animateThreeScene);
+            const elapsed = Date.now() * 0.001;
+
+            currentMouseX += (targetMouseX - currentMouseX) * 0.045;
+            currentMouseY += (targetMouseY - currentMouseY) * 0.045;
+
+            camera.position.x = currentMouseX * 2.6;
+            camera.position.y = 0.5 + (-currentMouseY * 1.9);
+            camera.lookAt(0, 0, 0);
+
+            if (newsCoreGroup) {
+                newsCoreGroup.rotation.y = elapsed * 0.22;
+                newsCoreGroup.position.y = Math.sin(elapsed * 0.9) * 0.25;
+            }
+
+            if (orbitRingGroup) {
+                orbitRingGroup.children.forEach((child) => {
+                    if (child.isSprite && child.userData.radius) {
+                        const angle = child.userData.baseAngle + elapsed * 0.28;
+                        child.position.x = Math.cos(angle) * child.userData.radius;
+                        child.position.z = Math.sin(angle) * child.userData.radius;
+                        child.position.y = child.userData.yOffset + Math.sin(elapsed * 1.5 + child.userData.baseAngle) * 0.45;
+                    }
+                });
+            }
+
+            if (particleSystem) {
+                particleSystem.rotation.y = elapsed * 0.03;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        /* =========================================================================
+           4. BANK DATA BERITA AKTUAL & SOAL KUIS CEPAT
+        ========================================================================= */
+        const ARTICLE_ILLUSTRATIONS = {
+            ai_tsunami: `
+                <svg viewBox="0 0 800 230" class="w-full h-40 sm:h-48 object-cover block">
+                    <defs>
+                        <linearGradient id="bgAi" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#041226"/>
+                            <stop offset="55%" stop-color="#0b2948"/>
+                            <stop offset="100%" stop-color="#064e63"/>
+                        </linearGradient>
+                        <linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.15"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="230" fill="url(#bgAi)"/>
+                    <g stroke="#22d3ee" stroke-opacity="0.14" stroke-width="1">
+                        <line x1="0" y1="50" x2="800" y2="50"/><line x1="0" y1="110" x2="800" y2="110"/><line x1="0" y1="170" x2="800" y2="170"/>
+                        <line x1="160" y1="0" x2="160" y2="230"/><line x1="400" y1="0" x2="400" y2="230"/><line x1="640" y1="0" x2="640" y2="230"/>
+                    </g>
+                    <g transform="translate(590, 48) rotate(-18)">
+                        <rect x="-48" y="-10" width="32" height="20" rx="3" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+                        <rect x="16" y="-10" width="32" height="20" rx="3" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+                        <rect x="-14" y="-14" width="28" height="28" rx="5" fill="#e2e8f0"/>
+                        <circle cx="0" cy="0" r="6" fill="#06b6d4"/>
+                    </g>
+                    <path d="M565 72 Q450 110 340 142" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,6"/>
+                    <circle cx="340" cy="145" r="24" fill="none" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="2"/>
+                    <circle cx="340" cy="145" r="42" fill="none" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="1.5"/>
+                    <polygon points="340,122 354,152 326,152" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5"/>
+                    <circle cx="340" cy="118" r="4" fill="#ef4444"/>
+                    <path d="M0 165 Q120 138 240 165 T480 165 T720 165 T800 165 L800 230 L0 230 Z" fill="url(#waveGrad)"/>
+                    <path d="M0 185 Q150 165 300 185 T600 185 T800 185 L800 230 L0 230 Z" fill="#082f49" opacity="0.8"/>
+                    <rect x="24" y="22" width="225" height="28" rx="8" fill="#0f172a" fill-opacity="0.85" stroke="#22d3ee" stroke-opacity="0.5"/>
+                    <text x="38" y="40" fill="#67e8f9" font-family="Inter, sans-serif" font-size="11" font-weight="800">● VISUALISASI SENSOR AI PESISIR</text>
+                </svg>
+            `,
+            eco_paving: `
+                <svg viewBox="0 0 800 230" class="w-full h-40 sm:h-48 object-cover block">
+                    <defs>
+                        <linearGradient id="bgEco" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#052e16"/>
+                            <stop offset="55%" stop-color="#064e3b"/>
+                            <stop offset="100%" stop-color="#0f766e"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="230" fill="url(#bgEco)"/>
+                    <circle cx="670" cy="58" r="34" fill="#fbbf24" opacity="0.25"/>
+                    <circle cx="670" cy="58" r="20" fill="#fcd34d" opacity="0.6"/>
+                    <g transform="translate(470, 95)">
+                        <polygon points="40,0 80,20 40,40 0,20" fill="#34d399" stroke="#ecfdf5" stroke-width="1.5"/>
+                        <polygon points="85,22 125,42 85,62 45,42" fill="#10b981" stroke="#ecfdf5" stroke-width="1.5"/>
+                        <polygon points="-5,22 35,42 -5,62 -45,42" fill="#059669" stroke="#ecfdf5" stroke-width="1.5"/>
+                        <polygon points="40,44 80,64 40,84 0,64" fill="#6ee7b7" stroke="#ecfdf5" stroke-width="1.5"/>
+                    </g>
+                    <g transform="translate(145, 78)">
+                        <path d="M35 90 Q35 55 20 35 M35 90 Q35 55 50 35 M35 90 L35 25" stroke="#a7f3d0" stroke-width="4" fill="none"/>
+                        <circle cx="35" cy="24" r="26" fill="#10b981" opacity="0.85"/>
+                        <circle cx="16" cy="36" r="18" fill="#059669" opacity="0.9"/>
+                        <circle cx="54" cy="36" r="18" fill="#34d399" opacity="0.85"/>
+                    </g>
+                    <path d="M0 175 Q220 155 440 175 T800 170 L800 230 L0 230 Z" fill="#022c22"/>
+                    <rect x="24" y="22" width="235" height="28" rx="8" fill="#052e16" fill-opacity="0.85" stroke="#34d399" stroke-opacity="0.5"/>
+                    <text x="38" y="40" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="11" font-weight="800">● INOVASI DAUR ULANG ECO-PAVING</text>
+                </svg>
+            `,
+            robotic_gold: `
+                <svg viewBox="0 0 800 230" class="w-full h-40 sm:h-48 object-cover block">
+                    <defs>
+                        <linearGradient id="bgRob" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1e1b4b"/>
+                            <stop offset="50%" stop-color="#312e81"/>
+                            <stop offset="100%" stop-color="#1e3a8a"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="230" fill="url(#bgRob)"/>
+                    <polygon points="400,0 240,230 560,230" fill="#fbbf24" opacity="0.08"/>
+                    <g transform="translate(275, 58)">
+                        <line x1="45" y1="0" x2="45" y2="18" stroke="#38bdf8" stroke-width="3"/>
+                        <circle cx="45" cy="0" r="5" fill="#f43f5e"/>
+                        <rect x="15" y="18" width="60" height="42" rx="10" fill="#e2e8f0" stroke="#38bdf8" stroke-width="2.5"/>
+                        <circle cx="33" cy="38" r="7" fill="#0f172a"/><circle cx="35" cy="36" r="2.5" fill="#22d3ee"/>
+                        <circle cx="57" cy="38" r="7" fill="#0f172a"/><circle cx="59" cy="36" r="2.5" fill="#22d3ee"/>
+                        <rect x="10" y="66" width="70" height="48" rx="8" fill="#cbd5e1" stroke="#60a5fa" stroke-width="2"/>
+                        <rect x="26" y="78" width="38" height="20" rx="4" fill="#0f172a"/>
+                        <path d="M32 88 L41 88 L45 82 L49 94 L53 88 L58 88" stroke="#10b981" stroke-width="2" fill="none"/>
+                    </g>
+                    <g transform="translate(505, 62)">
+                        <path d="M15 15 L65 15 L58 55 Q40 72 22 55 Z" fill="#fbbf24" stroke="#fef3c7" stroke-width="2"/>
+                        <path d="M15 22 Q0 22 4 42 Q8 50 18 46" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                        <path d="M65 22 Q80 22 76 42 Q72 50 62 46" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                        <rect x="34" y="64" width="12" height="24" fill="#f59e0b"/>
+                        <rect x="20" y="88" width="40" height="12" rx="3" fill="#b45309"/>
+                        <polygon points="40,26 43,35 52,35 45,40 47,49 40,44 33,49 35,40 28,35 37,35" fill="#ffffff"/>
+                    </g>
+                    <rect x="24" y="22" width="235" height="28" rx="8" fill="#1e1b4b" fill-opacity="0.88" stroke="#fbbf24" stroke-opacity="0.6"/>
+                    <text x="38" y="40" fill="#fde047" font-family="Inter, sans-serif" font-size="11" font-weight="800">★ JUARA EMAS ROBOTIK INTERNASIONAL</text>
+                </svg>
+            `,
+            digital_library: `
+                <svg viewBox="0 0 800 230" class="w-full h-40 sm:h-48 object-cover block">
+                    <defs>
+                        <linearGradient id="bgLib" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0c192c"/>
+                            <stop offset="55%" stop-color="#172554"/>
+                            <stop offset="100%" stop-color="#0369a1"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="230" fill="url(#bgLib)"/>
+                    <path d="M510 175 Q590 120 680 175 Z" fill="#15803d"/>
+                    <path d="M565 110 Q595 90 625 110" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M550 96 Q595 68 640 96" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+                    <g transform="translate(230, 108)">
+                        <polygon points="0,35 190,35 168,68 22,68" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+                        <rect x="35" y="8" width="110" height="27" rx="5" fill="#0284c7"/>
+                        <rect x="48" y="14" width="22" height="12" rx="2" fill="#bae6fd"/>
+                        <rect x="80" y="14" width="22" height="12" rx="2" fill="#bae6fd"/>
+                        <rect x="112" y="14" width="22" height="12" rx="2" fill="#bae6fd"/>
+                        <path d="M90 -14 Q72 -22 55 -14 L55 4 Q72 -4 90 4 Q108 -4 125 4 L125 -14 Q108 -22 90 -14 Z" fill="#fde047"/>
+                    </g>
+                    <path d="M0 174 Q200 162 400 174 T800 174 L800 230 L0 230 Z" fill="#0c4a6e"/>
+                    <rect x="24" y="22" width="245" height="28" rx="8" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.5"/>
+                    <text x="38" y="40" fill="#7dd3fc" font-family="Inter, sans-serif" font-size="11" font-weight="800">● KAPAL PERPUSTAKAAN DIGITAL NUSANTARA</text>
+                </svg>
+            `
+        };
+
+        const ARTICLES_DATA = [
+            {
+                id: 1,
+                category: "TEKNOLOGI & AI",
+                date: "13 November 2026",
+                illustrationKey: "ai_tsunami",
+                headline: "Sistem Peringatan Dini Berbasis AI Mulai Dipasang di Wilayah Pesisir",
+                sentences: [
+                    {
+                        id: 1,
+                        text: "Pemerintah resmi meluncurkan sistem peringatan dini tsunami berbasis kecerdasan buatan (AI) generasi terbaru.",
+                        unsur: "WHAT",
+                        reason: "Menjelaskan peristiwa utama yang diberitakan, yaitu peluncuran sistem peringatan dini berbasis AI."
+                    },
+                    {
+                        id: 2,
+                        text: "Badan Meteorologi, Klimatologi, dan Geofisika (BMKG) bersama tim peneliti universitas memimpin pemasangan perangkat ini.",
+                        unsur: "WHO",
+                        reason: "Menyebutkan pihak/lembaga yang terlibat langsung (BMKG dan tim peneliti universitas)."
+                    },
+                    {
+                        id: 3,
+                        text: "Instalasi sensor pintar tahap pertama difokuskan di sepanjang pesisir selatan Pulau Jawa dan Sumatra.",
+                        unsur: "WHERE",
+                        reason: "Menunjukkan lokasi spesifik pemasangan perangkat (pesisir selatan Pulau Jawa dan Sumatra)."
+                    },
+                    {
+                        id: 4,
+                        text: "Peresmian pengoperasian jaringan sensor tersebut dilaksanakan pada Kamis pagi, 12 November 2026.",
+                        unsur: "WHEN",
+                        reason: "Menyebutkan keterangan waktu kejadian secara jelas (Kamis pagi, 12 November 2026)."
+                    },
+                    {
+                        id: 5,
+                        text: "Inovasi ini dihadirkan karena kebutuhan mendesak untuk memangkas waktu analisis gelombang laut menjadi di bawah dua menit.",
+                        unsur: "WHY",
+                        reason: "Menjelaskan alasan atau latar belakang mengapa sistem ini dibuat."
+                    },
+                    {
+                        id: 6,
+                        text: "Sensor dasar laut mengirimkan data tekanan air secara real-time melalui satelit ke pusat kendali untuk diteruskan ke ponsel warga.",
+                        unsur: "HOW",
+                        reason: "Menguraikan proses atau cara kerja sistem peringatan dini tersebut."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                category: "LINGKUNGAN & ENERGI",
+                date: "12 November 2026",
+                illustrationKey: "eco_paving",
+                headline: "Komunitas Pemuda Sulap Limbah Plastik Pesisir Jadi Paving Block Ramah Lingkungan",
+                sentences: [
+                    {
+                        id: 1,
+                        text: "Program daur ulang sampah plastik pesisir menjadi ribuan paving block siap pakai sukses diluncurkan.",
+                        unsur: "WHAT",
+                        reason: "Memaparkan inti peristiwa/kegiatan yang diberitakan."
+                    },
+                    {
+                        id: 2,
+                        text: "Kelompok Pemuda Peduli Samudra yang beranggotakan 35 relawan muda menginisiasi gerakan hijau ini.",
+                        unsur: "WHO",
+                        reason: "Menjelaskan subjek atau pelaku utama kegiatan (Kelompok Pemuda Peduli Samudra)."
+                    },
+                    {
+                        id: 3,
+                        text: "Workshop pengolahan limbah tersebut berlokasi di kawasan Kampung Bahari, Kota Makassar.",
+                        unsur: "WHERE",
+                        reason: "Menunjukkan tempat berlangsungnya kegiatan (Kampung Bahari, Kota Makassar)."
+                    },
+                    {
+                        id: 4,
+                        text: "Produksi perdana bahan bangunan daur ulang ini dimulai sejak awal pekan lalu.",
+                        unsur: "WHEN",
+                        reason: "Memberikan informasi kapan peristiwa itu dimulai (sejak awal pekan lalu)."
+                    },
+                    {
+                        id: 5,
+                        text: "Langkah kreatif ini ditempuh untuk mengurangi penumpukan sampah plastik yang mencemari ekosistem mangrove setempat.",
+                        unsur: "WHY",
+                        reason: "Menjelaskan tujuan dan alasan mengapa program daur ulang tersebut dilakukan."
+                    },
+                    {
+                        id: 6,
+                        text: "Sampah plastik dicacah, dilebur pada suhu terkontrol, lalu dicetak bersama pasir silika hingga mengeras menjadi paving block.",
+                        unsur: "HOW",
+                        reason: "Menjelaskan tahapan atau proses pembuatan paving block dari limbah plastik."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                category: "OLAHRAGA & PRESTASI",
+                date: "11 November 2026",
+                illustrationKey: "robotic_gold",
+                headline: "Tim Pelajar Indonesia Sabet Medali Emas Kejuaraan Robotik Internasional",
+                sentences: [
+                    {
+                        id: 1,
+                        text: "Kontingen pelajar Indonesia berhasil meraih medali emas kategori robot penyelamat otonom.",
+                        unsur: "WHAT",
+                        reason: "Menyebutkan peristiwa/prestasi utama yang diraih."
+                    },
+                    {
+                        id: 2,
+                        text: "Tiga siswa berbakat dari tim Garuda Tech Junior tampil mewakili tanah air di babak final.",
+                        unsur: "WHO",
+                        reason: "Mengidentifikasi siapa tokoh/tim yang meraih prestasi tersebut."
+                    },
+                    {
+                        id: 3,
+                        text: "Kompetisi bergengsi tingkat Asia-Pasifik ini berlangsung di Arena Inovasi Tokyo, Jepang.",
+                        unsur: "WHERE",
+                        reason: "Menunjukkan lokasi penyelenggaraan kompetisi (Arena Inovasi Tokyo, Jepang)."
+                    },
+                    {
+                        id: 4,
+                        text: "Penyerahan trofi juara umum diselenggarakan pada Minggu malam waktu setempat.",
+                        unsur: "WHEN",
+                        reason: "Menjelaskan waktu penyerahan penghargaan (Minggu malam)."
+                    },
+                    {
+                        id: 5,
+                        text: "Mereka merancang robot tersebut guna membantu tim SAR mengevakuasi korban di area reruntuhan yang sempit.",
+                        unsur: "WHY",
+                        reason: "Menjelaskan alasan/tujuan perancangan robot penyelamat."
+                    },
+                    {
+                        id: 6,
+                        text: "Robot bernavigasi menggunakan kamera termal dan sensor ultrasonik untuk menemukan target tanpa kendali manual.",
+                        unsur: "HOW",
+                        reason: "Menjelaskan bagaimana cara kerja robot tersebut menyelesaikan misi."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                category: "PENDIDIKAN & LITERASI",
+                date: "10 November 2026",
+                illustrationKey: "digital_library",
+                headline: "Perpustakaan Digital Keliling Jangkau Sekolah-Sekolah di Kepulauan Terpencil",
+                sentences: [
+                    {
+                        id: 1,
+                        text: "Layanan kapal perpustakaan digital keliling resmi beroperasi membawa ribuan koleksi buku elektronik interaktif.",
+                        unsur: "WHAT",
+                        reason: "Menjelaskan objek/peristiwa utama berita (peluncuran layanan perpustakaan digital keliling)."
+                    },
+                    {
+                        id: 2,
+                        text: "Dinas Pendidikan bekerja sama dengan Yayasan Literasi Nusantara menggagas program edukasi ini.",
+                        unsur: "WHO",
+                        reason: "Menyebutkan lembaga dan pihak penyelenggara program."
+                    },
+                    {
+                        id: 3,
+                        text: "Pelayaran perdana kapal edukasi ini menyambangi puluhan sekolah dasar di gugusan Kepulauan Selayar.",
+                        unsur: "WHERE",
+                        reason: "Menunjukkan wilayah tujuan kegiatan (gugusan Kepulauan Selayar)."
+                    },
+                    {
+                        id: 4,
+                        text: "Kegiatan literasi maritim ini dijadwalkan berlangsung rutin setiap bulan mulai November 2026.",
+                        unsur: "WHEN",
+                        reason: "Menjelaskan jadwal waktu pelaksanaan program (setiap bulan mulai November 2026)."
+                    },
+                    {
+                        id: 5,
+                        text: "Program ini dihadirkan agar siswa di wilayah kepulauan memperoleh akses bacaan sains yang setara dengan siswa di perkotaan.",
+                        unsur: "WHY",
+                        reason: "Memaparkan alasan dan motivasi di balik penyelenggaraan program."
+                    },
+                    {
+                        id: 6,
+                        text: "Siswa dapat mengunduh modul pembelajaran secara luring melalui server lokal yang terpasang di atas kapal.",
+                        unsur: "HOW",
+                        reason: "Menjelaskan cara siswa mengakses buku digital tersebut."
+                    }
+                ]
+            }
+        ];
+
+        const SPEED_QUESTIONS = [
+            {
+                excerpt: "Hujan deras disertai angin kencang melanda kawasan Bandung Utara pada Selasa sore pukul 16.30 WIB.",
+                question: "Frasa 'pada Selasa sore pukul 16.30 WIB' menunjukkan unsur...",
+                options: ["WHERE (Di mana)", "WHEN (Kapan)", "WHY (Mengapa)", "HOW (Bagaimana)"],
+                correct: 1,
+                explanation: "Frasa tersebut menjelaskan keterangan waktu spesifik terjadinya peristiwa, yaitu unsur WHEN (Kapan)."
+            },
+            {
+                excerpt: "Tim peneliti dari Institut Teknologi Bandung berhasil menciptakan baterai ramah lingkungan berbahan limbah sekam padi.",
+                question: "Bagian 'Tim peneliti dari Institut Teknologi Bandung' merupakan unsur...",
+                options: ["WHO (Siapa)", "WHAT (Apa)", "WHERE (Di mana)", "HOW (Bagaimana)"],
+                correct: 0,
+                explanation: "Bagian tersebut menyebutkan subjek atau pelaku yang melakukan tindakan, yaitu unsur WHO (Siapa)."
+            },
+            {
+                excerpt: "Pembangunan jembatan penyeberangan baru dilakukan karena tingginya volume kendaraan yang membahayakan pejalan kaki.",
+                question: "Kalimat di atas dominan menjelaskan unsur...",
+                options: ["WHEN (Kapan)", "WHERE (Di mana)", "WHY (Mengapa)", "WHO (Siapa)"],
+                correct: 2,
+                explanation: "Kata hubung 'karena' menandai alasan atau sebab pembangunan jembatan, yaitu unsur WHY (Mengapa)."
+            },
+            {
+                excerpt: "Para petani mengairi sawah secara bergilir menggunakan pompa tenaga surya yang terhubung ke saluran irigasi utama.",
+                question: "Proses pengairan sawah pada cuplikan berita tersebut menjawab pertanyaan...",
+                options: ["HOW (Bagaimana)", "WHEN (Kapan)", "WHO (Siapa)", "WHERE (Di mana)"],
+                correct: 0,
+                explanation: "Menjelaskan cara atau proses suatu kegiatan dilakukan merupakan unsur HOW (Bagaimana)."
+            },
+            {
+                excerpt: "Festival Budaya Nusantara ke-12 resmi dibuka dengan parade kesenian daerah yang meriah.",
+                question: "Peristiwa utama 'dibukanya Festival Budaya Nusantara ke-12' termasuk unsur...",
+                options: ["WHERE (Di mana)", "WHY (Mengapa)", "WHAT (Apa)", "WHEN (Kapan)"],
+                correct: 2,
+                explanation: "Inti peristiwa atau kejadian yang diberitakan adalah unsur WHAT (Apa)."
+            },
+            {
+                excerpt: "Pameran buku internasional tahun ini dipusatkan di Balai Sidang Jakarta Convention Center.",
+                question: "Keterangan 'di Balai Sidang Jakarta Convention Center' menunjukkan unsur...",
+                options: ["WHAT (Apa)", "HOW (Bagaimana)", "WHEN (Kapan)", "WHERE (Di mana)"],
+                correct: 3,
+                explanation: "Menyebutkan tempat atau lokasi berlangsungnya acara adalah unsur WHERE (Di mana)."
+            },
+            {
+                excerpt: "Akibat gangguan sinyal satelit, jadwal keberangkatan kereta cepat sempat tertunda selama dua puluh menit.",
+                question: "Frasa 'Akibat gangguan sinyal satelit' menjelaskan unsur...",
+                options: ["WHY (Mengapa)", "WHO (Siapa)", "WHERE (Di mana)", "WHAT (Apa)"],
+                correct: 0,
+                explanation: "Menjelaskan penyebab terjadinya penundaan jadwal merupakan unsur WHY (Mengapa)."
+            },
+            {
+                excerpt: "Petugas pemadam kebakaran memadamkan api dengan menyemprotkan busa khusus dari tiga sisi bangunan sekaligus.",
+                question: "Cara petugas memadamkan api dalam kalimat tersebut merupakan unsur...",
+                options: ["WHEN (Kapan)", "HOW (Bagaimana)", "WHO (Siapa)", "WHERE (Di mana)"],
+                correct: 1,
+                explanation: "Menguraikan langkah teknis atau proses pemadaman api menjawab unsur HOW (Bagaimana)."
+            }
+        ];
+
+        const UNSUR_BUTTON_CONFIGS = [
+            {
+                code: 'WHAT',
+                title: 'WHAT (Apa)',
+                desc: 'Peristiwa / topik utama',
+                icon: 'fa-circle-question',
+                btnClass: 'border-cyan-500/35 bg-cyan-950/35 hover:bg-cyan-900/50',
+                titleClass: 'text-cyan-400 group-hover:text-cyan-300',
+                iconClass: 'text-cyan-500/60'
+            },
+            {
+                code: 'WHO',
+                title: 'WHO (Siapa)',
+                desc: 'Pelaku / tokoh / lembaga',
+                icon: 'fa-user-check',
+                btnClass: 'border-blue-500/35 bg-blue-950/35 hover:bg-blue-900/50',
+                titleClass: 'text-blue-400 group-hover:text-blue-300',
+                iconClass: 'text-blue-500/60'
+            },
+            {
+                code: 'WHERE',
+                title: 'WHERE (Di mana)',
+                desc: 'Tempat / lokasi kejadian',
+                icon: 'fa-location-dot',
+                btnClass: 'border-emerald-500/35 bg-emerald-950/35 hover:bg-emerald-900/50',
+                titleClass: 'text-emerald-400 group-hover:text-emerald-300',
+                iconClass: 'text-emerald-500/60'
+            },
+            {
+                code: 'WHEN',
+                title: 'WHEN (Kapan)',
+                desc: 'Waktu / hari / tanggal',
+                icon: 'fa-calendar-day',
+                btnClass: 'border-amber-500/35 bg-amber-950/35 hover:bg-amber-900/50',
+                titleClass: 'text-amber-400 group-hover:text-amber-300',
+                iconClass: 'text-amber-500/60'
+            },
+            {
+                code: 'WHY',
+                title: 'WHY (Mengapa)',
+                desc: 'Alasan / latar belakang',
+                icon: 'fa-lightbulb',
+                btnClass: 'border-purple-500/35 bg-purple-950/35 hover:bg-purple-900/50',
+                titleClass: 'text-purple-400 group-hover:text-purple-300',
+                iconClass: 'text-purple-500/60'
+            },
+            {
+                code: 'HOW',
+                title: 'HOW (Bagaimana)',
+                desc: 'Proses / kronologi / cara',
+                icon: 'fa-gears',
+                btnClass: 'border-rose-500/35 bg-rose-950/35 hover:bg-rose-900/50',
+                titleClass: 'text-rose-400 group-hover:text-rose-300',
+                iconClass: 'text-rose-500/60'
+            }
+        ];
+
+        /* =========================================================================
+           5. MANAJEMEN STATE & LOGIKA PERMAINAN (DENGAN PENGACAKAN DINAMIS)
+        ========================================================================= */
+        let studentProfile = {
+            name: '',
+            studentClass: '',
+            absen: ''
+        };
+
+        let score = 0;
+        let streak = 0;
+        let totalAttempts = 0;
+        let correctAttempts = 0;
+        let currentMode = 'detective';
+
+        // State Mode Detektif (Artikel & Kalimat Diacak)
+        let randomizedArticles = [];
+        let activeShuffledSentences = [];
+        let detArticleIndex = 0;
+        let selectedSentenceId = null;
+        let solvedSentences = new Set();
+
+        // State Mode Kuis Cepat (Soal & Opsi Diacak)
+        let randomizedSpeedQuestions = [];
+        let speedQuestionIndex = 0;
+        let speedTimerInterval = null;
+        let speedTimeLeft = 15;
+
+        const UNSUR_STYLES = {
+            WHAT:  { badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40', label: 'WHAT • Apa' },
+            WHO:   { badge: 'bg-blue-500/20 text-blue-300 border-blue-500/40', label: 'WHO • Siapa' },
+            WHERE: { badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label: 'WHERE • Di mana' },
+            WHEN:  { badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40', label: 'WHEN • Kapan' },
+            WHY:   { badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40', label: 'WHY • Mengapa' },
+            HOW:   { badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', label: 'HOW • Bagaimana' }
+        };
+
+        function updateHeaderStats() {
+            document.getElementById('ui-score').textContent = score;
+            document.getElementById('ui-streak').textContent = `${streak}x`;
+        }
+
+        function switchView(viewId) {
+            ['view-login', 'view-home', 'view-detective', 'view-speed', 'view-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+
+            const exitBtn = document.getElementById('header-exit-btn');
+            if (viewId === 'view-login') {
+                exitBtn.classList.add('hidden');
+                exitBtn.classList.remove('flex');
+            } else {
+                exitBtn.classList.remove('hidden');
+                exitBtn.classList.add('flex');
+            }
+        }
+
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            const nameVal = document.getElementById('input-student-name').value.trim();
+            const classVal = document.getElementById('input-student-class').value.trim();
+            const absenVal = document.getElementById('input-student-absen').value.trim();
+            const errBox = document.getElementById('login-error-msg');
+
+            if (!nameVal || !classVal || !absenVal) {
+                playSFX('wrong');
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            playSFX('correct');
+
+            studentProfile = {
+                name: nameVal,
+                studentClass: classVal.toUpperCase(),
+                absen: absenVal
+            };
+
+            const headerPill = document.getElementById('header-student-pill');
+            headerPill.classList.remove('hidden');
+            headerPill.classList.add('flex');
+            document.getElementById('ui-student-badge').textContent = `${studentProfile.name} (${studentProfile.studentClass})`;
+
+            document.getElementById('lobby-student-name').textContent = studentProfile.name;
+            document.getElementById('lobby-student-meta').textContent = `Kelas ${studentProfile.studentClass} • Absen ${studentProfile.absen}`;
+
+            switchView('view-home');
+        }
+
+        function openEditStudent() {
+            playSFX('click');
+            stopSpeedTimer();
+            document.getElementById('input-student-name').value = studentProfile.name;
+            document.getElementById('input-student-class').value = studentProfile.studentClass;
+            document.getElementById('input-student-absen').value = studentProfile.absen;
+            switchView('view-login');
+        }
+
+        /* ---------------- FITUR KEMBALI & KELUAR GAME ---------------- */
+        function openConfirmModal({ title, desc, yesText, isDanger, onConfirm }) {
+            playSFX('click');
+            const modal = document.getElementById('modal-confirm');
+            const iconBox = document.getElementById('confirm-icon-box');
+            const yesBtn = document.getElementById('confirm-yes-btn');
+
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            yesBtn.textContent = yesText;
+
+            if (isDanger) {
+                iconBox.className = 'w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-4 text-2xl';
+                iconBox.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i>';
+                yesBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition shadow-lg';
+            } else {
+                iconBox.className = 'w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4 text-2xl';
+                iconBox.innerHTML = '<i class="fa-solid fa-arrow-left"></i>';
+                yesBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold transition shadow-lg';
+            }
+
+            yesBtn.onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+        }
+
+        function confirmBackToLobby(fromMode) {
+            openConfirmModal({
+                title: 'Kembali ke Pilihan Mode?',
+                desc: 'Progres permainan pada sesi ini akan direset dan kamu akan kembali ke halaman pemilihan misi.',
+                yesText: 'Ya, Kembali',
+                isDanger: false,
+                onConfirm: () => {
+                    stopSpeedTimer();
+                    score = 0;
+                    streak = 0;
+                    updateHeaderStats();
+                    switchView('view-home');
+                }
+            });
+        }
+
+        function requestExitGame() {
+            openConfirmModal({
+                title: 'Keluar dari Game?',
+                desc: 'Sesi permainan dan data peserta saat ini akan diakhiri, lalu kamu akan kembali ke layar masuk awal.',
+                yesText: 'Ya, Keluar Game',
+                isDanger: true,
+                onConfirm: () => {
+                    stopSpeedTimer();
+                    score = 0;
+                    streak = 0;
+                    totalAttempts = 0;
+                    correctAttempts = 0;
+                    updateHeaderStats();
+
+                    studentProfile = { name: '', studentClass: '', absen: '' };
+                    document.getElementById('student-login-form').reset();
+
+                    const headerPill = document.getElementById('header-student-pill');
+                    headerPill.classList.add('hidden');
+                    headerPill.classList.remove('flex');
+
+                    switchView('view-login');
+                }
+            });
+        }
+
+        function goToHome() {
+            playSFX('click');
+            stopSpeedTimer();
+            if (!studentProfile.name) {
+                switchView('view-login');
+            } else {
+                switchView('view-home');
+            }
+        }
+
+        function toggleGlossary() {
+            playSFX('click');
+            document.getElementById('modal-glossary').classList.toggle('hidden');
+        }
+
+        function openInfoModal(tab) {
+            playSFX('click');
+            const modal = document.getElementById('modal-info');
+            modal.classList.remove('hidden');
+
+            ['cp', 'tp', 'dev'].forEach(t => {
+                const content = document.getElementById(`info-content-${t}`);
+                const btn = document.getElementById(`modal-tab-${t}`);
+                if (t === tab) {
+                    content.classList.remove('hidden');
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-600 text-white shadow-md transition';
+                } else {
+                    content.classList.add('hidden');
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition';
+                }
+            });
+        }
+
+        function closeInfoModal() {
+            playSFX('click');
+            document.getElementById('modal-info').classList.add('hidden');
+        }
+
+        function startMode(mode) {
+            playSFX('click');
+            currentMode = mode;
+            score = 0;
+            streak = 0;
+            totalAttempts = 0;
+            correctAttempts = 0;
+            updateHeaderStats();
+
+            if (mode === 'detective') {
+                // Acak urutan artikel berita setiap kali mulai sesi
+                randomizedArticles = shuffleArray(ARTICLES_DATA);
+                detArticleIndex = 0;
+                loadDetectiveArticle(detArticleIndex);
+                switchView('view-detective');
+            } else {
+                // Acak urutan soal kuis cepat setiap kali mulai sesi
+                randomizedSpeedQuestions = shuffleArray(SPEED_QUESTIONS);
+                speedQuestionIndex = 0;
+                loadSpeedQuestion(speedQuestionIndex);
+                switchView('view-speed');
+            }
+        }
+
+        function replayCurrentMode() {
+            startMode(currentMode);
+        }
+
+        /* ---------------- LOGIKA MODE DETEKTIF BERITA (ACAK KALIMAT & TOMBOL) ---------------- */
+        function renderShuffledUnsurButtons() {
+            const container = document.getElementById('det-unsur-buttons-grid');
+            const shuffledConfigs = shuffleArray(UNSUR_BUTTON_CONFIGS);
+            container.innerHTML = '';
+
+            shuffledConfigs.forEach(cfg => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-3 rounded-xl border ${cfg.btnClass} text-left transition group`;
+                btn.onclick = () => checkDetectiveAnswer(cfg.code);
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black ${cfg.titleClass}">${cfg.title}</span>
+                        <i class="fa-solid ${cfg.icon} ${cfg.iconClass} text-xs"></i>
+                    </div>
+                    <span class="text-[11px] text-slate-400 block mt-0.5">${cfg.desc}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function reshuffleUnsurButtons() {
+            playSFX('click');
+            renderShuffledUnsurButtons();
+        }
+
+        function loadDetectiveArticle(idx) {
+            const article = randomizedArticles[idx];
+            selectedSentenceId = null;
+            solvedSentences.clear();
+
+            // Acak urutan 6 kalimat unsur 5W+1H pada artikel ini agar tidak monoton
+            activeShuffledSentences = shuffleArray(article.sentences);
+
+            // Acak juga susunan tombol pilihan 5W+1H
+            renderShuffledUnsurButtons();
+
+            document.getElementById('det-category').textContent = article.category;
+            document.getElementById('det-date').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${article.date}`;
+            document.getElementById('det-headline').textContent = article.headline;
+            document.getElementById('det-illustration-box').innerHTML = ARTICLE_ILLUSTRATIONS[article.illustrationKey] || '';
+            document.getElementById('det-article-num').textContent = idx + 1;
+            document.getElementById('det-article-total').textContent = randomizedArticles.length;
+            document.getElementById('det-progress-badge').textContent = `0 / ${activeShuffledSentences.length} Kalimat Teridentifikasi`;
+
+            const nextBtn = document.getElementById('btn-det-next');
+            nextBtn.disabled = true;
+            nextBtn.innerHTML = idx === randomizedArticles.length - 1
+                ? `<span>Selesai & Sertifikat</span><i class="fa-solid fa-award"></i>`
+                : `<span>Lanjut Berita</span><i class="fa-solid fa-arrow-right"></i>`;
+
+            setDetectiveFeedback(
+                'info',
+                'Susunan kalimat dan kartu unsur 5W + 1H telah diacak! Klik salah satu kalimat berita di sebelah kiri, lalu pilih unsurnya di sebelah kanan.'
+            );
+
+            const listContainer = document.getElementById('det-sentences-list');
+            listContainer.innerHTML = '';
+
+            activeShuffledSentences.forEach((item, displayIdx) => {
+                const displayNum = displayIdx + 1;
+                const div = document.createElement('div');
+                div.id = `sentence-box-${item.id}`;
+                div.dataset.displayNum = displayNum;
+                div.className = 'sentence-card p-3.5 rounded-xl border border-slate-800 bg-slate-900/55 hover:bg-slate-800/75 cursor-pointer flex items-start justify-between gap-3';
+                div.onclick = () => selectSentence(item.id);
+
+                div.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+                            ${displayNum}
+                        </span>
+                        <p class="font-news text-sm sm:text-base text-slate-200 leading-relaxed">
+                            ${item.text}
+                        </p>
+                    </div>
+                    <div id="sentence-badge-${item.id}" class="flex-shrink-0"></div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function selectSentence(id) {
+            const boxEl = document.getElementById(`sentence-box-${id}`);
+            const displayNum = boxEl ? boxEl.dataset.displayNum : id;
+
+            if (solvedSentences.has(id)) {
+                playSFX('click');
+                setDetectiveFeedback('info', `Kalimat #${displayNum} sudah berhasil dianalisis! Silakan pilih kalimat lain yang belum memiliki lencana.`);
+                return;
+            }
+            playSFX('click');
+            selectedSentenceId = id;
+
+            document.querySelectorAll('.sentence-card').forEach((el) => {
+                el.classList.remove('border-cyan-400', 'bg-cyan-950/40', 'ring-1', 'ring-cyan-400/50');
+            });
+
+            if (boxEl) {
+                boxEl.classList.add('border-cyan-400', 'bg-cyan-950/40', 'ring-1', 'ring-cyan-400/50');
+            }
+        }
+
+        function checkDetectiveAnswer(chosenUnsur) {
+            if (!selectedSentenceId) {
+                playSFX('wrong');
+                setDetectiveFeedback('warn', 'Pilih dulu salah satu kalimat pada naskah berita di sebelah kiri sebelum memilih unsur 5W + 1H!');
+                return;
+            }
+
+            if (solvedSentences.has(selectedSentenceId)) return;
+
+            const targetSentence = activeShuffledSentences.find(s => s.id === selectedSentenceId);
+            const boxEl = document.getElementById(`sentence-box-${selectedSentenceId}`);
+            const displayNum = boxEl ? boxEl.dataset.displayNum : selectedSentenceId;
+            totalAttempts++;
+
+            if (targetSentence.unsur === chosenUnsur) {
+                playSFX('correct');
+                correctAttempts++;
+                streak++;
+                const bonus = Math.min(streak * 5, 25);
+                score += 20 + bonus;
+                updateHeaderStats();
+
+                solvedSentences.add(selectedSentenceId);
+
+                const style = UNSUR_STYLES[chosenUnsur];
+                const badgeSlot = document.getElementById(`sentence-badge-${selectedSentenceId}`);
+                badgeSlot.innerHTML = `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-extrabold border ${style.badge}">
+                        ${style.label}
+                    </span>
+                `;
+
+                boxEl.classList.remove('border-cyan-400', 'bg-cyan-950/40', 'ring-1', 'ring-cyan-400/50');
+                boxEl.classList.add('border-emerald-500/40', 'bg-emerald-950/20');
+
+                setDetectiveFeedback(
+                    'success',
+                    `<strong>Tepat Sekali! (+${20 + bonus} Poin)</strong> — Kalimat #${displayNum} adalah unsur <strong>${style.label}</strong>. ${targetSentence.reason}`
+                );
+
+                document.getElementById('det-progress-badge').textContent =
+                    `${solvedSentences.size} / ${activeShuffledSentences.length} Kalimat Teridentifikasi`;
+
+                if (solvedSentences.size >= activeShuffledSentences.length) {
+                    document.getElementById('btn-det-next').disabled = false;
+                }
+
+                // Otomatis pilih kalimat berikutnya yang belum selesai
+                const nextUnsolved = activeShuffledSentences.find(s => !solvedSentences.has(s.id));
+                selectedSentenceId = null;
+                if (nextUnsolved) {
+                    selectSentence(nextUnsolved.id);
+                }
+            } else {
+                playSFX('wrong');
+                streak = 0;
+                updateHeaderStats();
+                setDetectiveFeedback(
+                    'error',
+                    `<strong>Kurang Tepat!</strong> Kalimat #${displayNum} bukan unsur <strong>${chosenUnsur}</strong>. Perhatikan kata kunci waktu, tempat, pelaku, peristiwa, alasan, atau proses pada kalimat tersebut.`
+                );
+            }
+        }
+
+        function setDetectiveFeedback(type, htmlMessage) {
+            const box = document.getElementById('det-feedback');
+            const configs = {
+                info: {
+                    cls: 'p-4 rounded-2xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-300 min-h-[92px] flex items-center',
+                    icon: 'fa-circle-info text-cyan-400'
+                },
+                warn: {
+                    cls: 'p-4 rounded-2xl bg-amber-950/45 border border-amber-500/40 text-xs text-amber-200 min-h-[92px] flex items-center',
+                    icon: 'fa-triangle-exclamation text-amber-400'
+                },
+                success: {
+                    cls: 'p-4 rounded-2xl bg-emerald-950/45 border border-emerald-500/40 text-xs text-emerald-200 min-h-[92px] flex items-center',
+                    icon: 'fa-circle-check text-emerald-400'
+                },
+                error: {
+                    cls: 'p-4 rounded-2xl bg-rose-950/45 border border-rose-500/40 text-xs text-rose-200 min-h-[92px] flex items-center',
+                    icon: 'fa-circle-xmark text-rose-400'
+                }
+            };
+            const cfg = configs[type];
+            box.className = cfg.cls;
+            box.innerHTML = `
+                <div class="flex items-start gap-3 leading-relaxed">
+                    <i class="fa-solid ${cfg.icon} text-base mt-0.5 flex-shrink-0"></i>
+                    <div>${htmlMessage}</div>
+                </div>
+            `;
+        }
+
+        function nextDetectiveArticle() {
+            playSFX('click');
+            detArticleIndex++;
+            if (detArticleIndex < randomizedArticles.length) {
+                loadDetectiveArticle(detArticleIndex);
+            } else {
+                showFinalCertificate();
+            }
+        }
+
+        /* ---------------- LOGIKA MODE KUIS CEPAT (SOAL & OPSI ACAK) ---------------- */
+        function loadSpeedQuestion(idx) {
+            stopSpeedTimer();
+            const q = randomizedSpeedQuestions[idx];
+
+            document.getElementById('spd-q-num').textContent = idx + 1;
+            document.getElementById('spd-q-total').textContent = randomizedSpeedQuestions.length;
+            document.getElementById('spd-excerpt').textContent = `"${q.excerpt}"`;
+            document.getElementById('spd-question').textContent = q.question;
+
+            const expBox = document.getElementById('spd-explanation');
+            expBox.classList.add('hidden');
+            document.getElementById('btn-spd-next').classList.add('hidden');
+
+            // Acak urutan opsi jawaban per pertanyaan
+            const optionObjects = q.options.map((text, originalIdx) => ({
+                text,
+                isCorrect: originalIdx === q.correct
+            }));
+            const shuffledOptions = shuffleArray(optionObjects);
+
+            const optContainer = document.getElementById('spd-options');
+            optContainer.innerHTML = '';
+
+            shuffledOptions.forEach((optObj) => {
+                const btn = document.createElement('button');
+                btn.dataset.isCorrect = optObj.isCorrect ? 'true' : 'false';
+                btn.className = 'p-4 rounded-xl border border-slate-700 bg-slate-900/75 hover:bg-slate-800 text-left text-xs sm:text-sm font-bold text-slate-200 transition flex items-center justify-between';
+                btn.onclick = () => submitSpeedAnswer(optObj.isCorrect, btn);
+                btn.innerHTML = `
+                    <span>${optObj.text}</span>
+                    <i class="fa-regular fa-circle text-slate-500"></i>
+                `;
+                optContainer.appendChild(btn);
+            });
+
+            speedTimeLeft = 15;
+            updateSpeedTimerUI();
+            speedTimerInterval = setInterval(() => {
+                speedTimeLeft--;
+                updateSpeedTimerUI();
+                if (speedTimeLeft <= 0) {
+                    stopSpeedTimer();
+                    handleSpeedTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateSpeedTimerUI() {
+            document.getElementById('spd-timer').textContent = `${speedTimeLeft}s`;
+            const pct = Math.max(0, (speedTimeLeft / 15) * 100);
+            document.getElementById('spd-timer-bar').style.width = `${pct}%`;
+        }
+
+        function stopSpeedTimer() {
+            if (speedTimerInterval) {
+                clearInterval(speedTimerInterval);
+                speedTimerInterval = null;
+            }
+        }
+
+        function handleSpeedTimeout() {
+            playSFX('wrong');
+            totalAttempts++;
+            streak = 0;
+            updateHeaderStats();
+
+            const q = randomizedSpeedQuestions[speedQuestionIndex];
+            const buttons = document.querySelectorAll('#spd-options button');
+            buttons.forEach((b) => {
+                b.disabled = true;
+                if (b.dataset.isCorrect === 'true') {
+                    b.classList.add('border-emerald-500', 'bg-emerald-950/50', 'text-emerald-300');
+                }
+            });
+
+            const expBox = document.getElementById('spd-explanation');
+            expBox.classList.remove('hidden');
+            expBox.innerHTML = `<strong class="text-rose-400">Waktu Habis!</strong> ${q.explanation}`;
+            document.getElementById('btn-spd-next').classList.remove('hidden');
+        }
+
+        function submitSpeedAnswer(isCorrect, btnEl) {
+            stopSpeedTimer();
+            totalAttempts++;
+
+            const q = randomizedSpeedQuestions[speedQuestionIndex];
+            const buttons = document.querySelectorAll('#spd-options button');
+            buttons.forEach(b => b.disabled = true);
+
+            const expBox = document.getElementById('spd-explanation');
+            expBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSFX('correct');
+                correctAttempts++;
+                streak++;
+                const speedBonus = speedTimeLeft * 2;
+                score += 25 + speedBonus;
+                updateHeaderStats();
+
+                btnEl.classList.add('border-emerald-500', 'bg-emerald-950/60', 'text-emerald-300');
+                btnEl.querySelector('i').className = 'fa-solid fa-circle-check text-emerald-400';
+                expBox.innerHTML = `<strong class="text-emerald-400">Benar! (+${25 + speedBonus} Poin)</strong> — ${q.explanation}`;
+            } else {
+                playSFX('wrong');
+                streak = 0;
+                updateHeaderStats();
+
+                btnEl.classList.add('border-rose-500', 'bg-rose-950/60', 'text-rose-300');
+                btnEl.querySelector('i').className = 'fa-solid fa-circle-xmark text-rose-400';
+                buttons.forEach(b => {
+                    if (b.dataset.isCorrect === 'true') {
+                        b.classList.add('border-emerald-500/60', 'bg-emerald-950/35');
+                    }
+                });
+                expBox.innerHTML = `<strong class="text-rose-400">Kurang Tepat!</strong> — ${q.explanation}`;
+            }
+
+            document.getElementById('btn-spd-next').classList.remove('hidden');
+        }
+
+        function nextSpeedQuestion() {
+            playSFX('click');
+            speedQuestionIndex++;
+            if (speedQuestionIndex < randomizedSpeedQuestions.length) {
+                loadSpeedQuestion(speedQuestionIndex);
+            } else {
+                showFinalCertificate();
+            }
+        }
+
+        /* ---------------- SERTIFIKAT AKHIR & DOWNLOAD PNG ---------------- */
+        let certificateSummary = {
+            rankTitle: 'REDAKTUR UTAMA (MASTER 5W+1H)',
+            accuracyText: '100%',
+            dateText: '-'
+        };
+
+        function showFinalCertificate() {
+            playSFX('finish');
+            document.getElementById('res-student-name').textContent = (studentProfile.name || 'JURNALIS PELAJAR').toUpperCase();
+            document.getElementById('res-student-detail').textContent = `Kelas ${studentProfile.studentClass || '-'} • Nomor Absen ${studentProfile.absen || '-'}`;
+            document.getElementById('res-score').textContent = score;
+
+            const accuracy = totalAttempts > 0
+                ? Math.round((correctAttempts / totalAttempts) * 100)
+                : 100;
+            const accuracyText = `${accuracy}%`;
+            document.getElementById('res-accuracy').textContent = accuracyText;
+
+            let rankTitle = 'JURNALIS MUDA 5W+1H';
+            if (accuracy >= 90 && score >= 350) {
+                rankTitle = 'PEMIMPIN REDAKSI (MASTER 5W+1H)';
+            } else if (accuracy >= 75) {
+                rankTitle = 'REDAKTUR INVESTIGASI SENIOR';
+            } else if (accuracy >= 55) {
+                rankTitle = 'REPORTER ANALIS BERITA';
+            }
+            document.getElementById('res-rank-title').textContent = rankTitle;
+
+            const today = new Date();
+            const dateText = today.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            document.getElementById('res-date').textContent = dateText;
+
+            certificateSummary = {
+                rankTitle,
+                accuracyText,
+                dateText
+            };
+
+            switchView('view-result');
+        }
+
+        function downloadCertificatePNG() {
+            playSFX('correct');
+            const canvas = document.createElement('canvas');
+            canvas.width = 1600;
+            canvas.height = 1130;
+            const ctx = canvas.getContext('2d');
+
+            // 1. Latar Belakang Gelap Elegan
+            const bgGrad = ctx.createLinearGradient(0, 0, 1600, 1130);
+            bgGrad.addColorStop(0, '#070d1f');
+            bgGrad.addColorStop(0.5, '#0f172a');
+            bgGrad.addColorStop(1, '#081226');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 1600, 1130);
+
+            // 2. Ornamen Cahaya Sudut
+            const glow1 = ctx.createRadialGradient(220, 200, 20, 220, 200, 460);
+            glow1.addColorStop(0, 'rgba(6, 182, 212, 0.16)');
+            glow1.addColorStop(1, 'rgba(6, 182, 212, 0)');
+            ctx.fillStyle = glow1;
+            ctx.fillRect(0, 0, 1600, 1130);
+
+            const glow2 = ctx.createRadialGradient(1380, 920, 20, 1380, 920, 480);
+            glow2.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+            glow2.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = glow2;
+            ctx.fillRect(0, 0, 1600, 1130);
+
+            // 3. Bingkai Ganda Emas & Cyan
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(42, 42, 1516, 1046);
+
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(62, 62, 1476, 1006);
+
+            // Ornamen Sudut Bingkai Emas
+            const corners = [
+                [42, 42, 1, 1],
+                [1558, 42, -1, 1],
+                [42, 1088, 1, -1],
+                [1558, 1088, -1, -1]
+            ];
+            ctx.fillStyle = '#fbbf24';
+            corners.forEach(([cx, cy, dx, dy]) => {
+                ctx.fillRect(cx, cy, dx * 48, dy * 12);
+                ctx.fillRect(cx, cy, dx * 12, dy * 48);
+            });
+
+            // 4. Watermark Halus di Tengah
+            ctx.save();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+            ctx.font = '900 220px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('5W + 1H', 800, 640);
+            ctx.restore();
+
+            // 5. Header Sertifikat
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '800 22px Inter, sans-serif';
+            ctx.fillText('LABORATORIUM LITERASI MEDIA & JURNALISTIK • SMAN 3 GOWA', 800, 132);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 58px Georgia, serif';
+            ctx.fillText('SERTIFIKAT KOMPETENSI', 800, 208);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 24px Inter, sans-serif';
+            ctx.fillText('ANALISIS UNSUR TEKS BERITA AKTUAL 5W + 1H (ADIKSIMBA)', 800, 255);
+
+            // Garis pemisah emas
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(420, 285);
+            ctx.lineTo(1180, 285);
+            ctx.stroke();
+
+            // 6. Identitas Peserta
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 24px Inter, sans-serif';
+            ctx.fillText('Dengan bangga sertifikat ini diberikan kepada:', 800, 345);
+
+            // Kotak Sorotan Nama Peserta
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(260, 375, 1080, 145, 22);
+            ctx.fill();
+            ctx.stroke();
+
+            const studentName = (studentProfile.name || 'JURNALIS PELAJAR').toUpperCase();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 52px Inter, sans-serif';
+            ctx.fillText(studentName, 800, 442);
+
+            const studentMeta = `Kelas: ${studentProfile.studentClass || '-'}   •   Nomor Absen: ${studentProfile.absen || '-'}`;
+            ctx.fillStyle = '#67e8f9';
+            ctx.font = '700 26px Inter, sans-serif';
+            ctx.fillText(studentMeta, 800, 492);
+
+            // 7. Predikat & Deskripsi Capaian
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 32px Inter, sans-serif';
+            ctx.fillText(`PREDIKAT: ${certificateSummary.rankTitle}`, 800, 582);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '400 22px Inter, sans-serif';
+            ctx.fillText('Telah menyelesaikan misi investigasi jurnalistik dalam mengidentifikasi unsur Apa, Siapa, Di mana,', 800, 632);
+            ctx.fillText('Kapan, Mengapa, dan Bagaimana secara akurat pada media pembelajaran interaktif 3D.', 800, 666);
+
+            // 8. Kotak Statistik Skor, Akurasi & Mode
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(300, 705, 1000, 125, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            // Kolom 1: Skor
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 18px Inter, sans-serif';
+            ctx.fillText('TOTAL SKOR', 470, 745);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 42px Inter, sans-serif';
+            ctx.fillText(`${score}`, 470, 798);
+
+            // Garis pemisah vertikal 1
+            ctx.beginPath();
+            ctx.moveTo(635, 725);
+            ctx.lineTo(635, 810);
+            ctx.stroke();
+
+            // Kolom 2: Akurasi
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 18px Inter, sans-serif';
+            ctx.fillText('TINGKAT AKURASI', 800, 745);
+            ctx.fillStyle = '#34d399';
+            ctx.font = '900 42px Inter, sans-serif';
+            ctx.fillText(certificateSummary.accuracyText, 800, 798);
+
+            // Garis pemisah vertikal 2
+            ctx.beginPath();
+            ctx.moveTo(965, 725);
+            ctx.lineTo(965, 810);
+            ctx.stroke();
+
+            // Kolom 3: Mode Misi
+            const modeLabel = currentMode === 'detective' ? 'DETEKTIF BERITA' : 'KUIS CEPAT 5W+1H';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 18px Inter, sans-serif';
+            ctx.fillText('MISI SELESAI', 1130, 745);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '900 24px Inter, sans-serif';
+            ctx.fillText(modeLabel, 1130, 792);
+
+            // 9. Footer Tanda Tangan & Tanggal
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 20px Inter, sans-serif';
+            ctx.fillText(`Diterbitkan pada: ${certificateSummary.dateText}`, 140, 915);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '700 21px Inter, sans-serif';
+            ctx.fillText('Mata Pelajaran Bahasa Indonesia', 140, 950);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 19px Inter, sans-serif';
+            ctx.fillText('Tahun Pelajaran 2026 - 2027', 140, 982);
+
+            // Stempel Medali Emas di Tengah Bawah
+            ctx.beginPath();
+            ctx.arc(800, 955, 52, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 18px Inter, sans-serif';
+            ctx.fillText('LULUS', 800, 950);
+            ctx.font = '700 14px Inter, sans-serif';
+            ctx.fillText('5W + 1H', 800, 972);
+
+            // Blok Tanda Tangan Guru Pengampu / Pengembang
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 20px Inter, sans-serif';
+            ctx.fillText('Guru Pengampu / Pengembang Media,', 1460, 905);
+
+            // Garis Tanda Tangan
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(1140, 975);
+            ctx.lineTo(1460, 975);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 24px Inter, sans-serif';
+            ctx.fillText('RISNAWATI, S.Pd', 1460, 1008);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '600 18px monospace';
+            ctx.fillText('NIP. 1984101020222212082', 1460, 1036);
+
+            // 10. Picu Unduhan File PNG
+            const cleanFileName = (studentProfile.name || 'Peserta')
+                .trim()
+                .replace(/[^a-zA-Z0-9\s]/g, '')
+                .replace(/\s+/g, '_');
+
+            const link = document.createElement('a');
+            link.download = `Sertifikat_5W1H_${cleanFileName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            initThreeScene();
+            animateThreeScene();
+            updateHeaderStats();
+        };
+    </script>
+</body>
+</html>
